@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.2
+
+**Zooming a sidebar no longer clips its own content.** The right-hand icon row of the sidebar
+(toggle, search, view options, add workspace) stayed inside the column at 100 % only; any other
+level pushed it past the column's `overflow: hidden` edge, so the buttons were visible but not
+clickable.
+
+- **The inner layout box follows the compensated column width.** `applyTrackWidth()` already wrote
+  `track / level` to the outer column, but the host's `SidebarRoot` keeps its own inline
+  `width: 280px` (and the right panel `720px`), which `zoom` multiplied a second time. The first
+  laid-out child is now given the same compensated width — walking through `display: contents`
+  wrappers when needed — and its original inline width is restored at 100 % and on teardown.
+- **The Windows titlebar buttons counter-zoom.** The `position: fixed` sidebar toggle (and the
+  collapsed-state new-session button) live in the zoomed column, so at 150 % a 28×28 button rendered
+  at 42×42 and drifted 6 px right / 3 px down. They now get `zoom: 1 / level`, keeping their native
+  size and position; the branch is skipped outside the Windows titlebar shell.
+- The right sidebar gets the same inner-width treatment; it had the same overflow shape.
+
 ## 1.2.1
 
 **Dragging the header's bottom edge up now really collapses it.** On top of that: cheaper dragging,
